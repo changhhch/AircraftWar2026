@@ -1,0 +1,55 @@
+@startuml DAO 模式 - 排行榜数据持久化
+
+title 数据访问对象（DAO）模式 - 飞机大战排行榜
+
+interface RecordDao <<DAO>> {
+    + getAllRecords(): List<PlayerRecord>
+    + addRecord(record: PlayerRecord): void
+    + deleteRecord(rank: int): boolean
+    + printRanking(): void
+}
+
+class RecordDaoImpl <<DaoImpl>> {
+    - difficulty: String
+    - storageFile: File
+    - records: List<PlayerRecord>
+    + RecordDaoImpl(difficulty: String)
+    - loadFromFile(): void
+    - saveToFile(): void
+    + getAllRecords(): List<PlayerRecord>
+    + addRecord(record: PlayerRecord): void
+    + deleteRecord(rank: int): boolean
+    + printRanking(): void
+}
+
+class PlayerRecord <<ValueObject>> {
+    - playerName: String
+    - score: int
+    - recordTime: LocalDateTime
+    + PlayerRecord(name: String, score: int, time: LocalDateTime)
+    + getPlayerName(): String
+    + getScore(): int
+    + getRecordTime(): LocalDateTime
+    + getFormattedTime(): String
+    + compareTo(o: PlayerRecord): int
+}
+
+class Game <<Client>> {
+    - difficulty: String
+    - score: int
+    - handleGameOver(): void
+}
+
+RecordDaoImpl ..|> RecordDao
+RecordDaoImpl o-- "0..*" PlayerRecord : records
+Game ..> RecordDao : <<use>>
+Game ..> PlayerRecord : <<create>>
+
+note right of RecordDaoImpl
+  按难度分文件持久化：
+  records/records_EASY.txt
+  records/records_NORMAL.txt
+  records/records_HARD.txt
+end note
+
+@enduml

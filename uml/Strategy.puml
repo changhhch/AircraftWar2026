@@ -1,0 +1,119 @@
+@startuml
+'https://plantuml.com/class-diagram
+' ========================================
+' 实验三 — 策略模式结构图
+' Strategy Pattern: ShootStrategy
+' ========================================
+
+title 策略模式 — 弹道系统 ShootStrategy
+
+' ==================== 策略接口 ====================
+interface ShootStrategy <<Strategy>> {
+    + shoot(int x, int y,\n\t boolean isHero, int power): List<BaseBullet>
+}
+
+' ==================== 具体策略 ====================
+class NoShootStrategy <<ConcreteStrategy>> {
+    + shoot(int, int, boolean, int): List<BaseBullet>
+}
+note bottom of NoShootStrategy
+  不发射子弹
+  返回空列表
+  使用者: MobEnemy
+end note
+
+class StraightShootStrategy <<ConcreteStrategy>> {
+    + shoot(int, int, boolean, int): List<BaseBullet>
+}
+note bottom of StraightShootStrategy
+  单排直射 1 颗子弹
+  speedX = 0
+  使用者: EliteEnemy
+  HeroAircraft（默认）
+end note
+
+class DoubleShootStrategy <<ConcreteStrategy>> {
+    + shoot(int, int, boolean, int): List<BaseBullet>
+}
+note bottom of DoubleShootStrategy
+  双排直射 2 颗子弹
+  x 偏移 ±10
+  使用者: ElitePlusEnemy
+end note
+
+class ScatterShootStrategy <<ConcreteStrategy>> {
+    + shoot(int, int, boolean, int): List<BaseBullet>
+}
+note bottom of ScatterShootStrategy
+  扇形散射 3 颗子弹
+  speedX = -3, 0, 3
+  使用者: AceEnemy
+  HeroAircraft（火力道具）
+end note
+
+class CircleShootStrategy <<ConcreteStrategy>> {
+    - bulletNum: int
+    + CircleShootStrategy(int bulletNum)
+    + shoot(int, int, boolean, int): List<BaseBullet>
+}
+note bottom of CircleShootStrategy
+  环射 N 颗子弹（360°均匀分布）
+  Boss: N=20
+  HeroAircraft（超级火力道具）: N=12
+end note
+
+' ==================== 上下文 ====================
+abstract class AbstractAircraft <<Context>> {
+    # shootStrategy: ShootStrategy
+    # power: int
+
+    + shoot(): List<BaseBullet>
+    + setShootStrategy(ShootStrategy): void
+    + getShootStrategy(): ShootStrategy
+}
+
+note right of AbstractAircraft::shoot
+  委托给策略对象执行：
+  return shootStrategy.shoot(
+    getLocationX(), getLocationY(),
+    this instanceof HeroAircraft,
+    power);
+end note
+
+note right of AbstractAircraft::setShootStrategy
+  运行时动态切换策略
+  支持道具触发弹道变化
+end note
+
+' ==================== 道具触发切换 ====================
+class FireProp {
+    + activate(HeroAircraft): void
+}
+note left of FireProp
+  hero.setShootStrategy(
+    new ScatterShootStrategy())
+end note
+
+class SuperFireProp {
+    + activate(HeroAircraft): void
+}
+note left of SuperFireProp
+  hero.setShootStrategy(
+    new CircleShootStrategy(12))
+end note
+
+' ==================== 关系 ====================
+ShootStrategy <|.. NoShootStrategy
+ShootStrategy <|.. StraightShootStrategy
+ShootStrategy <|.. DoubleShootStrategy
+ShootStrategy <|.. ScatterShootStrategy
+ShootStrategy <|.. CircleShootStrategy
+
+AbstractAircraft --> ShootStrategy : shootStrategy\n<<组合>>
+
+FireProp ..> ScatterShootStrategy : <<创建>>
+SuperFireProp ..> CircleShootStrategy : <<创建>>
+FireProp ..> AbstractAircraft : <<设置策略>>
+SuperFireProp ..> AbstractAircraft : <<设置策略>>
+
+@enduml

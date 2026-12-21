@@ -1,0 +1,64 @@
+@startuml
+'https://plantuml.com/class-diagram
+' ========================================
+' 实验一 — 单例模式结构图
+' Singleton Pattern: HeroAircraft
+' ========================================
+
+title 单例模式 — 英雄机 HeroAircraft
+
+class HeroAircraft <<Singleton>> {
+    - {static} instance: HeroAircraft
+    # hp: int
+    # maxHp: int
+    # power: int
+    # shootStrategy: ShootStrategy
+    # locationX: int
+    # locationY: int
+
+    - HeroAircraft(int locationX, int locationY,\n\t int speedX, int speedY, int hp)
+    + {static} getInstance(): HeroAircraft
+    + init(int locationX, int locationY,\n\t int speedX, int speedY, int hp): void
+    + forward(): void
+    + shoot(): List<BaseBullet>
+    + increaseHp(int increase): void
+    + decreaseHp(int decrease): void
+    + setShootStrategy(ShootStrategy): void
+}
+
+note right of HeroAircraft::instance
+  volatile 修饰
+  防止指令重排序
+end note
+
+note right of HeroAircraft::HeroAircraft
+  私有构造函数
+  禁止外部 new
+end note
+
+note right of HeroAircraft::getInstance
+  双重检查锁定（DCL）
+  if (instance == null) {
+    synchronized (HeroAircraft.class) {
+      if (instance == null) {
+        instance = new HeroAircraft(...)
+      }
+    }
+  }
+  return instance;
+end note
+
+class Game <<Client>> {
+    - heroAircraft: HeroAircraft
+
+    + Game()
+}
+
+note bottom of Game
+  通过 HeroAircraft.getInstance()
+  获取唯一实例，不使用 new
+end note
+
+Game ..> HeroAircraft : <<使用>>\n getInstance()
+
+@enduml

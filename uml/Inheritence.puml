@@ -1,0 +1,153 @@
+@startuml
+'https://plantuml.com/class-diagram
+' ========================================
+' 飞机大战 — 完整系统继承关系类图
+' ========================================
+
+title 飞机大战系统继承关系类图
+
+' ==================== 基类 ====================
+abstract class AbstractFlyingObject {
+    # locationX: int
+    # locationY: int
+    # speedX: int
+    # speedY: int
+    # image: BufferedImage
+    # width: int
+    # height: int
+    # isValid: boolean
+
+    + AbstractFlyingObject(int, int, int, int)
+    + forward(): void
+    + crash(AbstractFlyingObject): boolean
+    + setLocation(double, double): void
+    + getLocationX(): int
+    + getLocationY(): int
+    + getSpeedY(): int
+    + getImage(): BufferedImage
+    + getWidth(): int
+    + getHeight(): int
+    + notValid(): boolean
+    + vanish(): void
+}
+
+' ==================== 飞机类 ====================
+abstract class AbstractAircraft {
+    # maxHp: int
+    # hp: int
+    # power: int
+    # shootStrategy: ShootStrategy
+
+    + AbstractAircraft(int, int, int, int, int)
+    + decreaseHp(int): void
+    + getHp(): int
+    + setShootStrategy(ShootStrategy): void
+    + getShootStrategy(): ShootStrategy
+    + shoot(): List<BaseBullet>
+}
+
+class HeroAircraft <<Singleton>> {
+    - {static} instance: HeroAircraft
+    - HeroAircraft(int, int, int, int, int)
+    + {static} getInstance(): HeroAircraft
+    + init(int, int, int, int, int): void
+    + forward(): void
+    + increaseHp(int): void
+}
+
+class MobEnemy {
+    + MobEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class EliteEnemy {
+    + EliteEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class ElitePlusEnemy {
+    + ElitePlusEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class AceEnemy {
+    + AceEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class BossEnemy {
+    + BossEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+' ==================== 子弹类 ====================
+abstract class BaseBullet {
+    - power: int
+    + BaseBullet(int, int, int, int, int)
+    + forward(): void
+    + getPower(): int
+}
+
+class HeroBullet {
+    + HeroBullet(int, int, int, int, int)
+}
+
+class EnemyBullet {
+    + EnemyBullet(int, int, int, int, int)
+}
+
+' ==================== 道具类 ====================
+abstract class AbstractProp {
+    + AbstractProp(int, int, int, int)
+    + forward(): void
+    + {abstract} activate(HeroAircraft): void
+}
+
+class HpProp {
+    - healAmount: int
+    + HpProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class FireProp {
+    + FireProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class SuperFireProp {
+    + SuperFireProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class BombProp {
+    + BombProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class FreezeProp {
+    + FreezeProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+' ==================== 继承关系 ====================
+AbstractFlyingObject <|-- AbstractAircraft
+AbstractFlyingObject <|-- BaseBullet
+AbstractFlyingObject <|-- AbstractProp
+
+AbstractAircraft <|-- HeroAircraft
+AbstractAircraft <|-- MobEnemy
+AbstractAircraft <|-- EliteEnemy
+AbstractAircraft <|-- ElitePlusEnemy
+AbstractAircraft <|-- AceEnemy
+AbstractAircraft <|-- BossEnemy
+
+BaseBullet <|-- HeroBullet
+BaseBullet <|-- EnemyBullet
+
+AbstractProp <|-- HpProp
+AbstractProp <|-- FireProp
+AbstractProp <|-- SuperFireProp
+AbstractProp <|-- BombProp
+AbstractProp <|-- FreezeProp
+
+@enduml

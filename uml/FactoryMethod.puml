@@ -1,0 +1,110 @@
+@startuml
+'https://plantuml.com/class-diagram
+' ========================================
+' 实验二 — 工厂方法模式结构图
+' Factory Method Pattern: EnemyFactory
+' ========================================
+
+title 工厂方法模式 — 敌机创建 EnemyFactory
+
+' ==================== 产品 ====================
+abstract class AbstractAircraft <<Product>> {
+    # hp: int
+    # maxHp: int
+    # power: int
+    # shootStrategy: ShootStrategy
+
+    + AbstractAircraft(int, int, int, int, int)
+    + forward(): void
+    + shoot(): List<BaseBullet>
+    + decreaseHp(int): void
+    + setShootStrategy(ShootStrategy): void
+}
+
+class MobEnemy <<ConcreteProduct>> {
+    + MobEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class EliteEnemy <<ConcreteProduct>> {
+    + EliteEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class ElitePlusEnemy <<ConcreteProduct>> {
+    + ElitePlusEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class AceEnemy <<ConcreteProduct>> {
+    + AceEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+class BossEnemy <<ConcreteProduct>> {
+    + BossEnemy(int, int, int, int, int)
+    + forward(): void
+}
+
+' ==================== 工厂 ====================
+interface EnemyFactory <<Creator>> {
+    + {abstract} createEnemy(int locationX, int locationY,\n\t int speedX, int speedY, int hp): AbstractAircraft
+}
+
+class MobEnemyFactory <<ConcreteCreator>> {
+    + createEnemy(int, int, int, int, int): AbstractAircraft
+}
+
+class EliteEnemyFactory <<ConcreteCreator>> {
+    + createEnemy(int, int, int, int, int): AbstractAircraft
+}
+
+class ElitePlusEnemyFactory <<ConcreteCreator>> {
+    + createEnemy(int, int, int, int, int): AbstractAircraft
+}
+
+class AceEnemyFactory <<ConcreteCreator>> {
+    + createEnemy(int, int, int, int, int): AbstractAircraft
+}
+
+class BossEnemyFactory <<ConcreteCreator>> {
+    + createEnemy(int, int, int, int, int): AbstractAircraft
+}
+
+' ==================== 客户端 ====================
+class Game <<Client>> {
+    - mobEnemyFactory: EnemyFactory
+    - eliteEnemyFactory: EnemyFactory
+    - elitePlusEnemyFactory: EnemyFactory
+    - aceEnemyFactory: EnemyFactory
+    - bossEnemyFactory: EnemyFactory
+    - enemyAircrafts: List<AbstractAircraft>
+
+    - spawnEnemy(): void
+    - checkBossSpawn(): void
+}
+
+' ==================== 继承关系 ====================
+AbstractAircraft <|-- MobEnemy
+AbstractAircraft <|-- EliteEnemy
+AbstractAircraft <|-- ElitePlusEnemy
+AbstractAircraft <|-- AceEnemy
+AbstractAircraft <|-- BossEnemy
+
+EnemyFactory <|.. MobEnemyFactory
+EnemyFactory <|.. EliteEnemyFactory
+EnemyFactory <|.. ElitePlusEnemyFactory
+EnemyFactory <|.. AceEnemyFactory
+EnemyFactory <|.. BossEnemyFactory
+
+' ==================== 依赖关系 ====================
+MobEnemyFactory ..> MobEnemy : <<创建>>
+EliteEnemyFactory ..> EliteEnemy : <<创建>>
+ElitePlusEnemyFactory ..> ElitePlusEnemy : <<创建>>
+AceEnemyFactory ..> AceEnemy : <<创建>>
+BossEnemyFactory ..> BossEnemy : <<创建>>
+
+Game --> EnemyFactory : <<使用>>
+Game --> AbstractAircraft : <<使用>>
+
+@enduml

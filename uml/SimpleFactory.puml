@@ -1,0 +1,81 @@
+@startuml
+'https://plantuml.com/class-diagram
+' ========================================
+' 实验二 — 简单工厂模式结构图
+' Simple Factory Pattern: PropFactory
+' ========================================
+
+title 简单工厂模式 — 道具创建 PropFactory
+
+' ==================== 产品 ====================
+abstract class AbstractProp <<Product>> {
+    + AbstractProp(int, int, int, int)
+    + forward(): void
+    + {abstract} activate(HeroAircraft): void
+}
+
+class HpProp <<ConcreteProduct>> {
+    - healAmount: int
+    + HpProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class FireProp <<ConcreteProduct>> {
+    + FireProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class SuperFireProp <<ConcreteProduct>> {
+    + SuperFireProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class BombProp <<ConcreteProduct>> {
+    + BombProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+class FreezeProp <<ConcreteProduct>> {
+    + FreezeProp(int, int, int, int)
+    + activate(HeroAircraft): void
+}
+
+' ==================== 工厂 ====================
+class PropFactory <<Factory>> {
+    + {static} createProp(String type,\n\t int locationX, int locationY,\n\t int speedX, int speedY): AbstractProp
+}
+
+note right of PropFactory::createProp
+  switch (type) {
+    case "hp":        return new HpProp(...)
+    case "fire":      return new FireProp(...)
+    case "superFire": return new SuperFireProp(...)
+    case "bomb":      return new BombProp(...)
+    case "freeze":    return new FreezeProp(...)
+  }
+end note
+
+' ==================== 客户端 ====================
+class Game <<Client>> {
+    - props: List<AbstractProp>
+    - generateProps(...): void
+}
+
+' ==================== 关系 ====================
+AbstractProp <|-- HpProp
+AbstractProp <|-- FireProp
+AbstractProp <|-- SuperFireProp
+AbstractProp <|-- BombProp
+AbstractProp <|-- FreezeProp
+
+PropFactory ..> AbstractProp : <<创建>>
+PropFactory ..> HpProp : <<创建>>
+PropFactory ..> FireProp : <<创建>>
+PropFactory ..> SuperFireProp : <<创建>>
+PropFactory ..> BombProp : <<创建>>
+PropFactory ..> FreezeProp : <<创建>>
+
+Game ..> PropFactory : <<调用>>\ncreateProp()
+Game --> AbstractProp : <<使用>>
+
+@enduml

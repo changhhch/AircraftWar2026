@@ -1,0 +1,73 @@
+@startuml MVC
+title MVC 架构 — 飞机大战 Android 版
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Model（业务逻辑与数据）" {
+  class GameModel {
+    - heroAircraft, enemyAircrafts, bullets, props
+    - score, bossAlive
+    + tick(): void
+    + setHeroLocation(x, y): void
+  }
+  class RecordDaoImpl {
+    + getAllRecords(): List<PlayerRecord>
+    + addRecord(record): void
+    + deleteRecord(rank): boolean
+  }
+  class CloudRankClient {
+    + upload(name, score, diff): boolean
+    + fetch(diff): List<PlayerRecord>
+  }
+  class AudioManager {
+    + startBgm / playBulletHit ...
+  }
+}
+
+package "View（UI 视图）" {
+  class BaseGame <<SurfaceView>> {
+    + paint(Canvas): void
+  }
+  class activity_menu.xml
+  class activity_rank.xml
+  class item_rank.xml
+  class RankAdapter {
+    + getView(): View
+  }
+}
+
+package "Controller（控制器）" {
+  class MenuActivity {
+    + 难度选择/音乐开关
+  }
+  class GameActivity {
+    + 装载 BaseGame
+    + Handler 游戏结束回主线程
+    + 联机 Socket 收发
+  }
+  class RankActivity {
+    + 排行榜增删查
+    + 云榜单拉取
+  }
+}
+
+GameActivity *-- BaseGame : setContentView
+GameActivity *-- GameModel : 通过 BaseGame.model
+BaseGame *-- GameModel : 委托逻辑
+BaseGame *-- AudioManager
+RankActivity *-- RecordDaoImpl
+RankActivity *-- RankAdapter
+RankActivity ..> CloudRankClient
+RankAdapter ..> item_rank.xml
+MenuActivity ..> activity_menu.xml
+RankActivity ..> activity_rank.xml
+
+note as N1
+  MVC 流程：
+  View 接收用户操作（触屏/按钮）
+  → Controller（Activity）向 Model 发起请求
+  → Model 处理后通知 View 更新（Handler/Adapter.notifyDataSetChanged）
+end note
+
+@enduml

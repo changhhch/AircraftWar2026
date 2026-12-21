@@ -1,0 +1,104 @@
+@startuml ObserverPattern
+title 观察者模式 - 炸弹/冰冻道具
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ============== Subject ==============
+abstract class AbstractProp {
+  + activate(hero: HeroAircraft): void
+}
+
+abstract class PropSubject {
+  # observers: List<PropObserver>
+  + register(o: PropObserver): void
+  + remove(o: PropObserver): void
+  + {abstract} notifyObservers(): void
+}
+
+class BombProp {
+  - totalScore: int
+  + activate(hero: HeroAircraft): void
+  + notifyObservers(): void
+  + getTotalScore(): int
+}
+
+class FreezeProp {
+  + activate(hero: HeroAircraft): void
+  + notifyObservers(): void
+}
+
+AbstractProp <|-- PropSubject
+PropSubject <|-- BombProp
+PropSubject <|-- FreezeProp
+
+' ============== Observer ==============
+interface PropObserver <<interface>> {
+  + onBomb(): int
+  + onFreeze(): void
+}
+
+abstract class AbstractEnemyAircraft {
+  + {abstract} getScoreValue(): int
+  + onBomb(): int
+  + onFreeze(): void
+  # freezeForMillis(ms: long): void
+}
+
+class MobEnemy {
+  + getScoreValue(): int
+}
+class EliteEnemy {
+  + getScoreValue(): int
+  + onFreeze(): void
+}
+class ElitePlusEnemy {
+  + getScoreValue(): int
+  + onFreeze(): void
+}
+class AceEnemy {
+  + getScoreValue(): int
+  + onBomb(): int
+  + onFreeze(): void
+}
+class BossEnemy {
+  + getScoreValue(): int
+  + onBomb(): int
+  + onFreeze(): void
+}
+
+abstract class BaseBullet {
+  + onBomb(): int
+  + onFreeze(): void
+}
+
+PropObserver <|.. AbstractEnemyAircraft
+PropObserver <|.. BaseBullet
+AbstractEnemyAircraft <|-- MobEnemy
+AbstractEnemyAircraft <|-- EliteEnemy
+AbstractEnemyAircraft <|-- ElitePlusEnemy
+AbstractEnemyAircraft <|-- AceEnemy
+AbstractEnemyAircraft <|-- BossEnemy
+
+' Subject -> Observer 关联
+PropSubject o-- "0..*" PropObserver : observes
+
+note right of PropSubject
+  Subject 维护观察者列表，
+  并在 activate() 触发时调用
+  notifyObservers() 通知所有观察者。
+end note
+
+note bottom of AbstractEnemyAircraft
+  默认：炸弹→坠毁；冰冻→永久静止
+  EliteEnemy:     冰冻 4s 后恢复
+  ElitePlusEnemy: 冰冻 3s 后恢复
+  AceEnemy:       炸弹掉血；冰冻减速 5s 后恢复
+  BossEnemy:      炸弹/冰冻均不受影响
+end note
+
+note bottom of BaseBullet
+  仅敌机子弹会被注册到 Subject
+  炸弹→消失；冰冻→静止 5s 后恢复
+end note
+@enduml

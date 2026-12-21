@@ -1,0 +1,90 @@
+@startuml Swing 与多线程模块
+
+title 实验五 — Swing GUI 与多线程模块
+
+package "Swing 界面层" {
+    class GameFrame <<JFrame>> {
+        - cardLayout: CardLayout
+        - cardPanel: JPanel
+        - currentGame: Game
+        - currentDifficulty: String
+        - gameOverWatcher: Timer
+        + launch(): void
+        - startGame(diff: String): void
+        - startGameOverWatcher(): void
+        - showRanking(score: int): void
+    }
+    class StartMenu <<JPanel>> {
+        + EASY/NORMAL/HARD: String
+        + StartMenu(cb: DifficultyCallback)
+    }
+    interface DifficultyCallback {
+        + onDifficultyChosen(diff: String): void
+    }
+    class RankingPanel <<JPanel>> {
+        - recordDao: RecordDao
+        - tableModel: DefaultTableModel
+        - table: JTable
+        + RankingPanel(diff: String, score: int)
+        - promptAndAddRecord(score: int): void
+        - onDeleteClicked(): void
+        - refreshTable(): void
+    }
+}
+
+package "音频多线程" {
+    class MusicThread <<Thread>> {
+        - filename: String
+        - samples: byte[]
+        - loop: boolean
+        - stopFlag: boolean
+        - dataLine: SourceDataLine
+        + MusicThread(file: String, loop: boolean)
+        + setLoop(b: boolean): void
+        + stopMusic(): void
+        + run(): void
+    }
+    class AudioManager {
+        - bgmThread: MusicThread
+        - bossBgmThread: MusicThread
+        + startBgm(): void
+        + stopBgm(): void
+        + startBossBgm(): void
+        + stopBossBgm(): void
+        + playBulletHit(): void
+        + playBombExplosion(): void
+        + playGetSupply(): void
+        + playGameOver(): void
+        + onGameOver(): void
+    }
+}
+
+package "火力道具自动恢复" {
+    class FireProp {
+        - DURATION_MS: long = 8000
+        + activate(hero: HeroAircraft): void
+        - startAutoRevertThread(hero, marker): void
+    }
+    class SuperFireProp {
+        - DURATION_MS: long = 6000
+        + activate(hero: HeroAircraft): void
+        - startAutoRevertThread(hero, marker): void
+    }
+    interface Runnable
+}
+
+GameFrame o-- StartMenu
+GameFrame o-- RankingPanel
+GameFrame ..> Game : create / launch
+StartMenu ..> DifficultyCallback : <<callback>>
+GameFrame ..|> DifficultyCallback : <<lambda>>
+
+RankingPanel ..> RecordDao : <<use>>
+
+Game o-- AudioManager
+AudioManager o-- MusicThread
+
+FireProp ..> Runnable : <<lambda>>
+SuperFireProp ..> Runnable : <<lambda>>
+
+@enduml

@@ -1,0 +1,104 @@
+@startuml TemplatePattern
+title 模板方法模式 - 游戏难度（Android 版）
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class BaseGame {
+  # model: GameModel
+  # audioManager: AudioManager
+  # gameOverFlag: boolean
+  # difficulty: String
+  --
+  + {final} action(): void  <<template method>>
+  + {abstract} initParameters(): void
+  + {abstract} getDifficultyName(): String
+  # progressDifficulty(): void  <<hook>>
+  # getBossHp(): int            <<hook>>
+  # afterBossSpawn(): void      <<hook>>
+  --
+  - actionTick(): void
+  - checkResultAction(): void
+  + run(): void
+  + paint(Canvas): void
+}
+
+class GameModel <<Model>> {
+  - heroAircraft: HeroAircraft
+  - enemyAircrafts: List
+  - heroBullets: List
+  - enemyBullets: List
+  - props: List
+  - score: int
+  - bossAlive: boolean
+  - bossSpawnCount: int
+  --
+  + tick(): void
+  - spawnEnemy(): void
+  - checkBossSpawn(): void
+  - shootAction(): void
+  - crashCheckAction(): void
+  - postProcessAction(): void
+}
+
+class EasyGame {
+  + initParameters(): void
+  + getDifficultyName(): String
+}
+
+class NormalGame {
+  + initParameters(): void
+  + getDifficultyName(): String
+  # progressDifficulty(): void
+}
+
+class HardGame {
+  - BOSS_BASE_HP: int = 500
+  - BOSS_HP_INCREMENT: int = 200
+  + initParameters(): void
+  + getDifficultyName(): String
+  # progressDifficulty(): void
+  # getBossHp(): int
+  # afterBossSpawn(): void
+}
+
+class GameActivity <<Client>> {
+  - game: BaseGame
+  - 按难度实例化对应子类
+}
+
+BaseGame <|-- EasyGame
+BaseGame <|-- NormalGame
+BaseGame <|-- HardGame
+BaseGame *-- GameModel : 持有并委托逻辑
+GameActivity ..> BaseGame : 通过模板方法\naction() 启动
+
+note right of BaseGame::action
+  模板方法（final，不可重写）：
+  1. 启动 BGM
+  2. 启动子线程 run()
+  3. run() 循环调用 actionTick()：
+     model.tick() (生成/射击/移动/碰撞/后处理)
+     repaint()    (View 渲染)
+     checkResultAction() (结束判定)
+end note
+
+note bottom of EasyGame
+  敌机最大数量少；
+  不生成 Boss；
+  难度不递进
+end note
+
+note bottom of NormalGame
+  生成 Boss，血量不变；
+  每 progressInterval 提升
+  敌机生成周期 / 速度 / 血量
+end note
+
+note bottom of HardGame
+  生成 Boss，每次召唤血量递增；
+  除速度/血量外，还会缩短
+  英雄机与敌机射击周期
+end note
+
+@enduml
