@@ -22,6 +22,10 @@
             android:name=".ui.GameActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.RankActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <service
             android:name=".audio.MusicService"

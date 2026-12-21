@@ -21,12 +21,15 @@ import edu.hitsz.application.BaseGame;
 import edu.hitsz.application.EasyGame;
 import edu.hitsz.application.HardGame;
 import edu.hitsz.application.NormalGame;
+import edu.hitsz.dao.PlayerRecord;
+import edu.hitsz.dao.RecordDaoImpl;
 
 /**
  * 游戏 Activity：按用户选择的难度装载对应 {@link BaseGame} 子类。
  *
  * <p>对应 Swing 版 {@code GameFrame} 的游戏卡片。游戏结束（子线程检测到英雄机血量归零）
- * 通过 {@link Handler} 切回主线程，显示得分并返回菜单。</p>
+ * 通过 {@link Handler} 切回主线程，弹出对话框输入玩家姓名，写入排行榜后跳转
+ * {@link RankActivity}。</p>
  *
  *
  * @author hitsz
@@ -101,12 +104,42 @@ public class GameActivity extends AppCompatActivity {
 
     }
 
+    /**
+     * 游戏结束处理：弹框输入姓名 → 写入排行榜 → 跳转排行榜页。
+     */
     private void onGameOver(int score) {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setHint(R.string.enter_name);
+
         new AlertDialog.Builder(this)
                 .setTitle(R.string.game_over)
                 .setMessage(getString(R.string.your_score, score))
-                .setPositiveButton(R.string.confirm, (dialog, which) -> finish())
+                .setView(input)
+                .setCancelable(false)
+                .setPositiveButton("确定", (DialogInterface dialog, int which) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty()) {
+                        name = "Player";
+                    }
+                    writeRecord(name, score);
+
+                    Intent intent = new Intent(this, RankActivity.class);
+                    intent.putExtra("difficulty", difficulty);
+                    startActivity(intent);
+                    finish();
+                })
                 .show();
+    }
+
+    /**
+     * 写入本地排行榜（SQLite）并异步上传云端。
+     */
+    private void writeRecord(String name, int score) {
+        RecordDaoImpl dao = new RecordDaoImpl(this, difficulty);
+        dao.addRecord(new PlayerRecord(name, score));
+        dao.printRanking();
+
     }
 
     @Override
