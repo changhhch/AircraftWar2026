@@ -49,6 +49,13 @@
         android:textSize="20sp"
         android:layout_marginBottom="24dp" />
 
+    <Button
+        android:id="@+id/btnOnline"
+        android:layout_width="240dp"
+        android:layout_height="60dp"
+        android:text="@string/online_mode"
+        android:textSize="20sp"
+        android:layout_marginBottom="24dp" />
 
     <CheckBox
         android:id="@+id/cbMusic"

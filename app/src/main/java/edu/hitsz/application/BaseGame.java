@@ -63,7 +63,13 @@ public abstract class BaseGame extends SurfaceView
         void onGameOver(int score);
     }
 
+    public interface OnScoreChangedListener {
+        void onScoreChanged(int score);
+    }
+
     private OnGameOverListener onGameOverListener;
+    private OnScoreChangedListener onScoreChangedListener;
+    private boolean waitingForOpponent;
     protected volatile boolean gameOverFlag = false;
     protected String difficulty;
 
@@ -92,6 +98,21 @@ public abstract class BaseGame extends SurfaceView
 
     public void setOnGameOverListener(OnGameOverListener listener) {
         this.onGameOverListener = listener;
+    }
+
+    public void setOnScoreChangedListener(OnScoreChangedListener listener) {
+        onScoreChangedListener = listener;
+    }
+
+    public void waitForOpponent() {
+        waitingForOpponent = true;
+    }
+
+    public void startOnlineGame() {
+        waitingForOpponent = false;
+        if (gameStarted && getHolder().getSurface().isValid()) {
+            action();
+        }
     }
 
     // ===========================================================
@@ -161,7 +182,7 @@ public abstract class BaseGame extends SurfaceView
      * 模板方法（final）：定义游戏主循环的固定算法骨架。
      */
     public final void action() {
-        if (gameOverFlag
+        if (waitingForOpponent || gameOverFlag
                 || (isRunning && drawThread != null && drawThread.isAlive())) {
             return;
         }
@@ -197,7 +218,13 @@ public abstract class BaseGame extends SurfaceView
      * 单帧：Model 逻辑 → View 重绘 → 结束判定。
      */
     private void actionTick() {
+        // 帧内可能有多次击杀，向联机层发送这一帧更新后的总分。
+        int previousScore = model.getScore();
         model.tick();
+        int currentScore = model.getScore();
+        if (currentScore != previousScore && onScoreChangedListener != null) {
+            onScoreChangedListener.onScoreChanged(currentScore);
+        }
         repaint();
         checkResultAction();
     }

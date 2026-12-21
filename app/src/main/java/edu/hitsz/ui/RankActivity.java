@@ -35,6 +35,7 @@ public class RankActivity extends AppCompatActivity {
     private RankAdapter adapter;
     private TextView tvTitle;
     private String difficulty;
+    private String host;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +46,7 @@ public class RankActivity extends AppCompatActivity {
         if (difficulty == null) {
             difficulty = "EASY";
         }
+        host = getIntent().getStringExtra("host");
         dao = new RecordDaoImpl(this, difficulty);
 
         tvTitle = findViewById(R.id.tvRankTitle);
@@ -56,6 +58,9 @@ public class RankActivity extends AppCompatActivity {
         ListView lvRank = findViewById(R.id.lvRank);
         // 实验四：列表交给适配器渲染，修改成绩后刷新数据并通知适配器。
         lvRank.setAdapter(adapter);
+
+        // 实验5：查看云榜单（HTTP 拉取）
+        findViewById(R.id.btnCloud).setOnClickListener(v -> fetchCloudRank());
 
         // 实验4：手动添加记录
         findViewById(R.id.btnAdd).setOnClickListener(v -> showAddRecordDialog());
@@ -102,6 +107,28 @@ public class RankActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    /**
+     * 子线程拉取云端排行榜，回主线程刷新列表。
+     */
+    private void fetchCloudRank() {
+        Toast.makeText(this, "正在拉取云榜单...", Toast.LENGTH_SHORT).show();
+        // 联机时复用用户输入的主机地址。单机从模拟器访问电脑上的云榜服务。
+        final String h = host != null ? host : "10.0.2.2";
+        new Thread(() -> {
+            edu.hitsz.dao.CloudRankClient cloud = new edu.hitsz.dao.CloudRankClient(h);
+            List<PlayerRecord> cloudRecords = cloud.fetch(difficulty);
+            runOnUiThread(() -> {
+                if (cloudRecords.isEmpty()) {
+                    Toast.makeText(this, "云榜单为空或获取失败", Toast.LENGTH_SHORT).show();
+                } else {
+                    records = cloudRecords;
+                    tvTitle.setText("云" + getString(R.string.rank_title) + " - " + difficulty);
+                    adapter.notifyDataSetChanged();
+                }
+            });
+        }).start();
     }
 
     @Override
