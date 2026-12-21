@@ -11,6 +11,7 @@ import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
 import edu.hitsz.aircraft.HeroAircraft;
+import edu.hitsz.audio.AudioManager;
 import edu.hitsz.basic.AbstractFlyingObject;
 
 import java.util.List;
@@ -44,10 +45,14 @@ public abstract class BaseGame extends SurfaceView
     /** 绘制线程 */
     private Thread drawThread;
     private volatile boolean isRunning = false;
+    private volatile boolean audioReleased = false;
     private volatile boolean gameStarted = false;
 
     private int backGroundTop = 0;
     private final Rect backgroundBounds = new Rect();
+
+    /** 音频管理器 */
+    protected final AudioManager audioManager;
 
     private android.graphics.Bitmap backgroundImage;
 
@@ -64,6 +69,7 @@ public abstract class BaseGame extends SurfaceView
 
     public BaseGame(Context context) {
         super(context);
+        audioManager = new AudioManager(context);
         ImageManager.init(context);
 
         SurfaceHolder holder = getHolder();
@@ -77,7 +83,7 @@ public abstract class BaseGame extends SurfaceView
         hudPaint.setFakeBoldText(true);
 
         // Model 层：传入音频管理器与难度配置回调（本类实现 GameConfigCallback）
-        model = new GameModel(this);
+        model = new GameModel(audioManager, this);
 
         // 模板方法：调用子类初始化参数
         initParameters();
@@ -138,6 +144,13 @@ public abstract class BaseGame extends SurfaceView
             }
             drawThread = null;
         }
+        if (!audioReleased) {
+            if (gameOverFlag) {
+                audioManager.onGameOver();
+            } else {
+                audioManager.stopBgm();
+            }
+        }
     }
 
     // ===========================================================
@@ -152,6 +165,7 @@ public abstract class BaseGame extends SurfaceView
                 || (isRunning && drawThread != null && drawThread.isAlive())) {
             return;
         }
+        audioManager.startBgm();
         isRunning = true;
         drawThread = new Thread(this, "game-action-thread");
         drawThread.start();
@@ -218,6 +232,7 @@ public abstract class BaseGame extends SurfaceView
             isRunning = false;
             gameOverFlag = true;
             Log.i(TAG, "Game Over!");
+            audioManager.onGameOver();
             if (onGameOverListener != null) {
                 onGameOverListener.onGameOver(model.getScore());
             }
@@ -230,6 +245,32 @@ public abstract class BaseGame extends SurfaceView
 
     public boolean isGameOver() {
         return gameOverFlag;
+    }
+
+    public void releaseAudio() {
+        audioReleased = true;
+        isRunning = false;
+        Thread t = drawThread;
+        if (t != null) {
+            t.interrupt();
+            try {
+                t.join(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            drawThread = null;
+        }
+        audioManager.release();
+    }
+
+    public void pauseAudio() {
+        audioManager.pause();
+    }
+
+    public void resumeAudio() {
+        if (!gameOverFlag) {
+            audioManager.resume();
+        }
     }
 
     // ===========================================================

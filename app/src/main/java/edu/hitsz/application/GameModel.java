@@ -13,6 +13,7 @@ import edu.hitsz.aircraft.BossEnemy;
 import edu.hitsz.aircraft.EliteEnemy;
 import edu.hitsz.aircraft.ElitePlusEnemy;
 import edu.hitsz.aircraft.HeroAircraft;
+import edu.hitsz.audio.AudioManager;
 import edu.hitsz.basic.AbstractFlyingObject;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.factory.AceEnemyFactory;
@@ -83,6 +84,7 @@ public class GameModel {
     int bossSpawnCount = 0;
 
     private final Random random = new Random();
+    private final AudioManager audioManager;
 
     /** 难度配置回调（由 BaseGame 子类的钩子方法提供） */
     private final GameConfigCallback configCallback;
@@ -102,7 +104,8 @@ public class GameModel {
         void progressDifficulty();
     }
 
-    public GameModel(GameConfigCallback configCallback) {
+    public GameModel(AudioManager audioManager, GameConfigCallback configCallback) {
+        this.audioManager = audioManager;
         this.configCallback = configCallback;
         this.heroAircraft = HeroAircraft.getInstance();
         this.enemyAircrafts = new LinkedList<>();
@@ -214,6 +217,7 @@ public class GameModel {
                 GameConfig.WINDOW_WIDTH / 2, y, 4, 0, hp);
         enemyAircrafts.add(boss);
         bossAlive = true;
+        audioManager.startBossBgm();
         Log.i(TAG, "产生BOSS敌机, 血量：" + hp);
         configCallback.afterBossSpawn();
     }
@@ -295,11 +299,13 @@ public class GameModel {
                 if (enemyAircraft.crash(bullet)) {
                     enemyAircraft.decreaseHp(bullet.getPower());
                     bullet.vanish();
+                    audioManager.playBulletHit();
                     if (enemyAircraft.notValid()) {
                         if (enemyAircraft instanceof BossEnemy) {
                             score += 100;
                             bossAlive = false;
                             bossScoreThreshold += 300;
+                            audioManager.stopBossBgm();
                             generateProps(enemyAircraft, ALL_PROP_TYPES, 3, 1.0);
                         } else if (enemyAircraft instanceof AceEnemy) {
                             score += 40;
@@ -336,13 +342,16 @@ public class GameModel {
             }
             if (heroAircraft.crash(prop) || prop.crash(heroAircraft)) {
                 if (prop instanceof BombProp bombProp) {
+                    audioManager.playBombExplosion();
                     registerAllObservers(bombProp);
                     bombProp.activate(heroAircraft);
                     score += bombProp.getTotalScore();
                 } else if (prop instanceof FreezeProp freezeProp) {
+                    audioManager.playGetSupply();
                     registerAllObservers(freezeProp);
                     freezeProp.activate(heroAircraft);
                 } else {
+                    audioManager.playGetSupply();
                     prop.activate(heroAircraft);
                 }
                 prop.vanish();

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#222222"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/menu_title"
+        android:textSize="40sp"
+        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:layout_marginBottom="40dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/select_difficulty"
+        android:textSize="20sp"
+        android:textColor="@color/white"
+        android:layout_marginBottom="20dp" />
+
+    <Button
+        android:id="@+id/btnEasy"
+        android:layout_width="240dp"
+        android:layout_height="60dp"
+        android:text="@string/easy"
+        android:textSize="20sp"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnNormal"
+        android:layout_width="240dp"
+        android:layout_height="60dp"
+        android:text="@string/normal"
+        android:textSize="20sp"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnHard"
+        android:layout_width="240dp"
+        android:layout_height="60dp"
+        android:text="@string/hard"
+        android:textSize="20sp"
+        android:layout_marginBottom="24dp" />
+
+
+    <CheckBox
+        android:id="@+id/cbMusic"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/music_on"
+        android:textColor="@color/white"
+        android:textSize="18sp"
+        android:checked="true" />
+
+</LinearLayout>

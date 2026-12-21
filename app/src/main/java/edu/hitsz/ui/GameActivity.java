@@ -35,6 +35,7 @@ public class GameActivity extends AppCompatActivity {
 
     private static final int MSG_GAME_OVER = 1;
     private BaseGame game;
+    private String difficulty;
     /** 主线程 Handler：接收游戏子线程的消息，切换到主线程更新 UI */
     private final Handler handler = new Handler(Looper.getMainLooper()) {
         @Override
@@ -60,7 +61,23 @@ public class GameActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_game);
 
-        game = new EasyGame(this);
+        difficulty = getIntent().getStringExtra("difficulty");
+        if (difficulty == null) {
+            difficulty = "EASY";
+        }
+
+        // 按难度实例化对应子类（模板方法模式 - Client 选择 ConcreteClass）
+        switch (difficulty.toUpperCase()) {
+            case "HARD":
+                game = new HardGame(this);
+                break;
+            case "NORMAL":
+                game = new NormalGame(this);
+                break;
+            default:
+                game = new EasyGame(this);
+                break;
+        }
 
         // 游戏结束时由 BaseGame 回调，转发到 Handler
         game.setOnGameOverListener(score1 -> {
@@ -93,8 +110,27 @@ public class GameActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        if (game != null) {
+            game.pauseAudio();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (game != null) {
+            game.resumeAudio();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
+        if (game != null) {
+            game.releaseAudio();
+        }
     }
 }
