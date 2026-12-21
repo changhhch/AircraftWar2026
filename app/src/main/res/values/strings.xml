@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">AircraftWar2026</string>
+    <string name="menu_title">飞机大战</string>
+    <string name="select_difficulty">请选择游戏难度</string>
+    <string name="easy">简单</string>
+    <string name="normal">普通</string>
+    <string name="hard">困难</string>
+    <string name="music_on">音乐开</string>
+    <string name="score_label">SCORE: %1$d</string>
+    <string name="life_label">LIFE: %1$d</string>
+    <string name="enter_name">请输入玩家姓名</string>
+    <string name="game_over">游戏结束</string>
+    <string name="your_score">你的得分: %1$d</string>
+    <string name="rank_title">排行榜</string>
+    <string name="cloud_rank">查看云榜单</string>
+    <string name="delete">删除</string>
+    <string name="online_mode">联机对战</string>
+    <string name="offline_mode">单机模式</string>
+    <string name="enter_host">请输入服务器地址</string>
+    <string name="confirm">确定</string>
+    <string name="cancel">取消</string>
+    <string name="select_difficulty_online">联机模式：请选择难度</string>
+    <string name="online_result">对局结束</string>
+    <string name="online_waiting">等待对手…</string>
+    <string name="online_win">胜利！</string>
+    <string name="online_lose">失败</string>
+    <string name="online_draw">平局</string>
+    <string name="online_final_score">本局得分：%1$d\n对手得分：%2$d\n结果：%3$s</string>
+    <string name="add_record">添加记录</string>
+    <string name="enter_player_name">玩家姓名</string>
+    <string name="enter_score">得分</string>
+    <string name="online_peer_score">对手：%1$d</string>
+</resources>
